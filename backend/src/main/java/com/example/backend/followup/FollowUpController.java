@@ -1,6 +1,7 @@
 package com.example.backend.followup;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class FollowUpController {
      */
     @PostMapping
     public ResponseEntity<FollowUpResponse> createFollowUp(
-            @RequestBody FollowUpRequest request) {
+            @Valid @RequestBody FollowUpRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -119,7 +120,7 @@ public class FollowUpController {
     @PatchMapping("/{id}/reschedule")
     public ResponseEntity<FollowUpResponse> rescheduleFollowUp(
             @PathVariable Long id,
-            @RequestBody RescheduleRequest request) {
+            @Valid @RequestBody RescheduleRequest request) {
 
         return ResponseEntity.ok(
                 followUpService.rescheduleFollowUp(

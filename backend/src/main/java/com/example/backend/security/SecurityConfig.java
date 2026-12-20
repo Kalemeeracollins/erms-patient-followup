@@ -131,9 +131,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/users/**").hasRole("ADMIN")
 
                         // Doctor endpoints
-                        .requestMatchers(HttpMethod.GET, "/patients/**").hasAnyRole("DOCTOR", "NURSE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/patients/**").hasAnyRole("DOCTOR", "NURSE", "RECEPTIONIST", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/visits/**").hasAnyRole("DOCTOR", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/followups/**").hasAnyRole("DOCTOR", "NURSE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/visits/**").hasAnyRole("DOCTOR", "NURSE", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/visits/**").hasAnyRole("DOCTOR", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/followups/**").hasAnyRole("DOCTOR", "NURSE", "RECEPTIONIST", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/followups/**").hasAnyRole("DOCTOR", "NURSE", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/followups/**").hasAnyRole("DOCTOR", "NURSE", "ADMIN")
 
                         // Receptionist endpoints
                         .requestMatchers(HttpMethod.POST, "/patients/**").hasAnyRole("RECEPTIONIST", "ADMIN")

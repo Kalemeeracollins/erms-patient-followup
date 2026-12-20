@@ -1,7 +1,9 @@
 package com.example.backend.patient;
 
+import com.example.backend.audit.AuditService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +20,7 @@ import java.util.stream.Collectors;
 public class PatientController {
 
     private final PatientRepository patientRepository;
+    private final AuditService auditService;
 
     @GetMapping
     public ResponseEntity<List<PatientResponse>> getAllPatients() {
@@ -47,8 +50,8 @@ public class PatientController {
     }
 
     @PostMapping
-    public ResponseEntity<PatientResponse> createPatient(@RequestBody PatientRequest request) {
-        log.info("Creating patient: {} {}", request.getFirstName(), request.getLastName());
+    public ResponseEntity<PatientResponse> createPatient(@Valid @RequestBody PatientRequest request) {
+        log.info("Creating patient record");
 
         if (request.getNationalId() != null && patientRepository.existsByNationalId(request.getNationalId())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
@@ -75,11 +78,12 @@ public class PatientController {
                 .build();
 
         Patient saved = patientRepository.save(patient);
+        auditService.logEntityAction("PATIENT_CREATED", "PATIENT", saved.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PatientResponse> updatePatient(@PathVariable Long id, @RequestBody PatientRequest request) {
+    public ResponseEntity<PatientResponse> updatePatient(@PathVariable Long id, @Valid @RequestBody PatientRequest request) {
         log.info("Updating patient with id: {}", id);
 
         return patientRepository.findById(id)
@@ -99,6 +103,7 @@ public class PatientController {
                     existing.setAllergies(request.getAllergies());
                     existing.setBloodGroup(request.getBloodGroup());
                     Patient updated = patientRepository.save(existing);
+                    auditService.logEntityAction("PATIENT_UPDATED", "PATIENT", updated.getId());
                     return ResponseEntity.ok(toResponse(updated));
                 })
                 .orElse(ResponseEntity.notFound().build());

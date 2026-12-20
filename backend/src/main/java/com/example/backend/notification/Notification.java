@@ -20,12 +20,12 @@ public class Notification {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "patient_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "followup_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "followup_id", nullable = false)
     private FollowUp followUp;
 
     @Column(length = 2000)

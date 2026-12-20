@@ -2,6 +2,7 @@ package com.example.backend.notification;
 
 import com.example.backend.followup.FollowUp;
 import com.example.backend.followup.FollowUpRepository;
+import com.example.backend.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,7 @@ public class NotificationService {
 
     public NotificationResponse sendNotification(NotificationRequest request) {
         FollowUp followUp = followUpRepository.findById(request.getFollowUpId())
-                .orElseThrow(() -> new RuntimeException("Follow-up not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Follow-up not found"));
 
         String recipient = deliveryService.resolveRecipient(
                 request.getChannel(),
@@ -61,7 +62,7 @@ public class NotificationService {
      */
     public NotificationResponse getNotificationById(Long id) {
         Notification notification = notificationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Notification audit log record not found for ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found for ID: " + id));
         return mapToResponse(notification);
     }
 

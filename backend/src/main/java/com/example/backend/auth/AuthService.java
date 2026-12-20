@@ -115,6 +115,9 @@ public class AuthService {
         try {
             // Parse and validate role
             Role role = Role.valueOf(registerRequest.getRole().toUpperCase());
+            if (role != Role.RECEPTIONIST) {
+                throw new BadRequestException("Public registration is limited to the RECEPTIONIST role");
+            }
 
             // Create new user
             User user = User.builder()

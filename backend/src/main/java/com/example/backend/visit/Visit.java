@@ -43,6 +43,7 @@ public class Visit {
     private String notes;
 
     @Column(nullable = false)
+    @Builder.Default
     private Boolean followUpRequired = false;
 
     private LocalDate nextReviewDate;

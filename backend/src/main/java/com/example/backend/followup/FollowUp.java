@@ -21,13 +21,13 @@ public class FollowUp {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-@JoinColumn(name = "patient_id")
-private Patient patient;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "patient_id", nullable = false)
+    private Patient patient;
 
-@ManyToOne(fetch = FetchType.EAGER)
-@JoinColumn(name = "visit_id")
-private Visit visit;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "visit_id", nullable = false)
+    private Visit visit;
 
     private LocalDate followUpDate;
 

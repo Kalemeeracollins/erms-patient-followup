@@ -1,6 +1,7 @@
 package com.example.backend.visit;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,7 @@ public class VisitController {
 
     @PostMapping
     public ResponseEntity<VisitResponse> createVisit(
-            @RequestBody VisitRequest request) {
+            @Valid @RequestBody VisitRequest request) {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(visitService.createVisit(request));
@@ -55,7 +56,7 @@ public class VisitController {
     @PutMapping("/{id}")
     public ResponseEntity<VisitResponse> updateVisit(
             @PathVariable Long id,
-            @RequestBody VisitRequest request) {
+            @Valid @RequestBody VisitRequest request) {
 
         return ResponseEntity.ok(visitService.updateVisit(id, request));
     }

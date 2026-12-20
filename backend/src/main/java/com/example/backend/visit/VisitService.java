@@ -1,11 +1,13 @@
 package com.example.backend.visit;
 
+import com.example.backend.audit.AuditService;
 import com.example.backend.patient.Patient;
 import com.example.backend.patient.PatientRepository;
 // Make sure these imports match your actual follow-up model/repository package locations
 import com.example.backend.followup.FollowUp;
 import com.example.backend.followup.FollowUpRepository;
 import com.example.backend.followup.FollowUpStatus; 
+import com.example.backend.common.exception.ResourceNotFoundException;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,12 +25,13 @@ public class VisitService {
     private final VisitRepository visitRepository;
     private final PatientRepository patientRepository;
     private final FollowUpRepository followUpRepository; // Added dependency
+    private final AuditService auditService;
 
     @Transactional // Ensures database atomicity for both saves
     public VisitResponse createVisit(VisitRequest request) {
 
         Patient patient = patientRepository.findById(request.getPatientId())
-                .orElseThrow(() -> new RuntimeException("Patient not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found"));
 
         Visit visit = Visit.builder()
                 .visitNumber(generateVisitNumber())
@@ -59,6 +62,8 @@ public class VisitService {
             followUpRepository.save(followUp);
         }
 
+        auditService.logEntityAction("VISIT_CREATED", "VISIT", savedVisit.getId());
+
         return toResponse(savedVisit);
     }
 
@@ -72,7 +77,7 @@ public class VisitService {
     public VisitResponse getVisitById(Long id) {
         return visitRepository.findById(id)
                 .map(this::toResponse)
-                .orElseThrow(() -> new RuntimeException("Visit not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Visit not found"));
     }
 
     public List<VisitResponse> getVisitsByPatient(Long patientId) {
@@ -85,7 +90,7 @@ public class VisitService {
     @Transactional
     public VisitResponse updateVisit(Long id, VisitRequest request) {
         Visit visit = visitRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Visit not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Visit not found"));
 
         if (request.getVisitDate() != null) {
             visit.setVisitDate(request.getVisitDate());
@@ -111,6 +116,7 @@ public class VisitService {
 
         Visit saved = visitRepository.save(visit);
         syncFollowUpForVisit(saved);
+        auditService.logEntityAction("VISIT_UPDATED", "VISIT", saved.getId());
         return toResponse(saved);
     }
 

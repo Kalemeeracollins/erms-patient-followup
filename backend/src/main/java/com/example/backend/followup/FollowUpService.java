@@ -1,22 +1,28 @@
 package com.example.backend.followup;
 
+import com.example.backend.audit.AuditService;
 import com.example.backend.patient.Patient;
 import com.example.backend.patient.PatientRepository;
 import com.example.backend.visit.Visit;
 import com.example.backend.visit.VisitRepository;
+import com.example.backend.common.exception.BadRequestException;
+import com.example.backend.common.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class FollowUpService {
 
     private final FollowUpRepository followUpRepository;
     private final PatientRepository patientRepository;
     private final VisitRepository visitRepository;
+    private final AuditService auditService;
 
     /*
      * CREATE FOLLOW-UP
@@ -24,12 +30,14 @@ public class FollowUpService {
     public FollowUpResponse createFollowUp(FollowUpRequest request) {
 
         Patient patient = patientRepository.findById(request.getPatientId())
-                .orElseThrow(() ->
-                        new RuntimeException("Patient not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Patient not found"));
 
         Visit visit = visitRepository.findById(request.getVisitId())
-                .orElseThrow(() ->
-                        new RuntimeException("Visit not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Visit not found"));
+
+        if (!visit.getPatient().getId().equals(patient.getId())) {
+            throw new BadRequestException("Visit does not belong to the selected patient");
+        }
 
         FollowUp followUp = FollowUp.builder()
                 .patient(patient)
@@ -42,6 +50,7 @@ public class FollowUpService {
                 .build();
 
         FollowUp saved = followUpRepository.save(followUp);
+        auditService.logEntityAction("FOLLOW_UP_CREATED", "FOLLOW_UP", saved.getId());
 
         return mapToResponse(saved);
     }
@@ -49,6 +58,7 @@ public class FollowUpService {
     /*
      * GET ALL FOLLOWUPS
      */
+    @Transactional(readOnly = true)
     public List<FollowUpResponse> getAllFollowUps() {
 
         return followUpRepository.findAll()
@@ -60,11 +70,11 @@ public class FollowUpService {
     /*
      * GET FOLLOWUP BY ID
      */
+    @Transactional(readOnly = true)
     public FollowUpResponse getFollowUpById(Long id) {
 
         FollowUp followUp = followUpRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Follow-up not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Follow-up not found"));
 
         return mapToResponse(followUp);
     }
@@ -72,6 +82,7 @@ public class FollowUpService {
     /*
      * GET PATIENT FOLLOWUPS
      */
+    @Transactional(readOnly = true)
     public List<FollowUpResponse> getPatientFollowUps(Long patientId) {
 
         return followUpRepository.findByPatient_Id(patientId)
@@ -83,6 +94,7 @@ public class FollowUpService {
     /*
      * GET PENDING FOLLOWUPS
      */
+    @Transactional(readOnly = true)
     public List<FollowUpResponse> getPendingFollowUps() {
 
         return followUpRepository.findByStatus(FollowUpStatus.PENDING)
@@ -94,6 +106,7 @@ public class FollowUpService {
     /*
      * GET DUE TODAY
      */
+    @Transactional(readOnly = true)
     public List<FollowUpResponse> getDueToday() {
 
         return followUpRepository.findByFollowUpDateAndStatus(
@@ -107,6 +120,7 @@ public class FollowUpService {
     /*
      * GET TODAY FOLLOWUPS (ALL STATUSES)
      */
+    @Transactional(readOnly = true)
     public List<FollowUpResponse> getTodayFollowUps() {
 
         return followUpRepository.findByFollowUpDate(LocalDate.now())
@@ -118,6 +132,7 @@ public class FollowUpService {
     /*
      * GET UPCOMING FOLLOWUPS
      */
+    @Transactional(readOnly = true)
     public List<FollowUpResponse> getUpcomingFollowUps() {
 
         return followUpRepository.findByFollowUpDateAfter(LocalDate.now())
@@ -129,6 +144,7 @@ public class FollowUpService {
     /*
      * GET OVERDUE FOLLOWUPS
      */
+    @Transactional(readOnly = true)
     public List<FollowUpResponse> getOverdueFollowUps() {
 
         return followUpRepository.findByFollowUpDateBeforeAndStatus(
@@ -146,12 +162,12 @@ public class FollowUpService {
     public void completeFollowUp(Long id) {
 
         FollowUp followUp = followUpRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Follow-up not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Follow-up not found"));
 
         followUp.setStatus(FollowUpStatus.COMPLETED);
 
         followUpRepository.save(followUp);
+        auditService.logEntityAction("FOLLOW_UP_COMPLETED", "FOLLOW_UP", id);
     }
 
     /*
@@ -160,12 +176,12 @@ public class FollowUpService {
     public void markMissed(Long id) {
 
         FollowUp followUp = followUpRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Follow-up not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Follow-up not found"));
 
         followUp.setStatus(FollowUpStatus.MISSED);
 
         followUpRepository.save(followUp);
+        auditService.logEntityAction("FOLLOW_UP_MISSED", "FOLLOW_UP", id);
     }
 
     /*
@@ -174,8 +190,7 @@ public class FollowUpService {
     public FollowUpResponse rescheduleFollowUp(Long id, LocalDate newDate, String reason) {
 
         FollowUp followUp = followUpRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Follow-up not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Follow-up not found"));
 
         followUp.setFollowUpDate(newDate);
         followUp.setStatus(FollowUpStatus.PENDING);
@@ -185,17 +200,18 @@ public class FollowUpService {
         }
 
         FollowUp updated = followUpRepository.save(followUp);
+        auditService.logEntityAction("FOLLOW_UP_RESCHEDULED", "FOLLOW_UP", id);
 
         return mapToResponse(updated);
     }
 
     public void cancelFollowUp(Long id) {
         FollowUp followUp = followUpRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Follow-up not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Follow-up not found"));
 
         followUp.setStatus(FollowUpStatus.CANCELLED);
         followUpRepository.save(followUp);
+        auditService.logEntityAction("FOLLOW_UP_CANCELLED", "FOLLOW_UP", id);
     }
 
     public void markNotificationSent(Long followUpId) {

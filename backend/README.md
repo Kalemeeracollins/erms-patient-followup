@@ -86,20 +86,18 @@ COLLATE utf8mb4_unicode_ci;
 USE hospital_db;
 ```
 
-### 3. Configure Application Properties
-Edit `src/main/resources/application.properties`:
+### 3. Configure the environment
+Copy `.env.example` to your deployment environment and provide a strong `APP_JWT_SECRET`, database credentials, and any notification-provider credentials you intend to use. The Spring configuration reads these environment variables; no secrets should be committed to the repository.
 
 ```properties
-# Database Configuration
-spring.datasource.url=jdbc:mysql://localhost:3306/hospital_db
-spring.datasource.username=root
-spring.datasource.password=your_password
-
-# JWT Secret (Generate with: openssl rand -base64 32)
-app.jwt.secret=your-secret-key-here
+# Example environment values
+DB_URL=jdbc:mysql://localhost:3306/hospital_db
+DB_USERNAME=root
+DB_PASSWORD=your_password
+APP_JWT_SECRET=your-long-random-secret
 ```
 
-### 4. Generate JWT Secret Key
+### 4. Generate a JWT secret key
 ```bash
 # Linux/Mac
 openssl rand -base64 32
@@ -340,7 +338,7 @@ Solution: Change port in application.properties or kill process using port 8080
 
 ### Docker Deployment
 ```dockerfile
-FROM openjdk:21-jdk-slim
+FROM eclipse-temurin:21-jdk
 COPY target/hospital-followup-system-1.0.0.jar app.jar
 ENTRYPOINT ["java","-jar","/app.jar"]
 ```

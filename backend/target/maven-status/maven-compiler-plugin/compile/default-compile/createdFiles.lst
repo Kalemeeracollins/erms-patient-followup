@@ -53,14 +53,12 @@ com\example\backend\patient\PatientMapper.class
 com\example\backend\visit\VisitRequest.class
 com\example\backend\notification\NotificationRequest.class
 com\example\backend\visit\Visit$VisitBuilder.class
-com\example\backend\visit\VisitEntity.class
 com\example\backend\user\dto\CreateUserRequest.class
 com\example\backend\user\UserService.class
 com\example\backend\notification\NotificationChannel.class
 com\example\backend\dashboard\DashboardController.class
 com\example\backend\audit\AuditRepository.class
 com\example\backend\patient\Patient.class
-com\example\backend\patient\PatientEntity$PatientEntityBuilder.class
 com\example\backend\notification\NotificationRepository.class
 com\example\backend\user\UserRepository.class
 com\example\backend\auth\dto\LoginRequest$LoginRequestBuilder.class
@@ -79,6 +77,5 @@ com\example\backend\security\JwtAuthenticationFilter.class
 com\example\backend\visit\VisitRepository.class
 com\example\backend\auth\dto\RegisterRequest.class
 com\example\backend\visit\VisitController.class
-com\example\backend\patient\PatientEntity.class
 com\example\backend\security\CustomUserDetailsService.class
 com\example\backend\auth\dto\LoginResponse.class

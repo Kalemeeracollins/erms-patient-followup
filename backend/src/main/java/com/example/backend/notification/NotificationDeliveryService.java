@@ -120,11 +120,11 @@ public class NotificationDeliveryService {
                     .send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                log.info("[TWILIO] Message accepted: {}", response.body());
+                log.info("[TWILIO] Message accepted with status {}", response.statusCode());
                 return true;
             }
 
-            log.error("[TWILIO] Error {}: {}", response.statusCode(), response.body());
+            log.error("[TWILIO] Delivery failed with status {}", response.statusCode());
             return false;
         } catch (Exception ex) {
             log.error("[TWILIO] Request failed: {}", ex.getMessage());
@@ -134,7 +134,7 @@ public class NotificationDeliveryService {
 
     private boolean demoDeliver(String channel, String recipient, String message) {
         if (properties.isDemoMode()) {
-            log.info("[{}][DEMO] To: {} | Message: {}", channel, recipient, message);
+            log.info("[{}][DEMO] Notification accepted for recipient {} (message content omitted)", channel, recipient);
             return true;
         }
         log.warn("[{}] Provider not configured. Set mail/Twilio credentials or enable demo mode.", channel);

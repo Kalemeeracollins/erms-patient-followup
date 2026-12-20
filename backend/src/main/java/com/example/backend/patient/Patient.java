@@ -55,8 +55,10 @@ public class Patient {
 
     private String bloodGroup;
 
+    @Builder.Default
     private Boolean active = true;
 
+    @Builder.Default
     private Boolean deceased = false;
 
     private LocalDateTime createdAt;
