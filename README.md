@@ -8,7 +8,7 @@
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
 [![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com)
 
-Careflow is a full-stack hospital operations system for patient registration, clinical visits, appointments, laboratory workflows, medication history, follow-up management, billing records, reporting, notifications, and administrative accountability.
+Erms patient follow-up system is a full-stack hospital operations system for patient registration, clinical visits, appointments, laboratory workflows, medication history, follow-up management, billing records, reporting, notifications, and administrative accountability.
 
 The repository is organized as a Next.js frontend and a modular Spring Boot REST API backed by MySQL. The backend remains the authority for authentication, role enforcement, validation, persistence, and auditability.
 
