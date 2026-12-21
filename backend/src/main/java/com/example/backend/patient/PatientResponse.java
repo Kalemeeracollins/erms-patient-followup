@@ -27,4 +27,20 @@ public class PatientResponse {
     private Boolean deceased;
 
     private String dateOfBirth;
+
+    private String alternativePhoneNumber;
+
+    private String address;
+
+    private String occupation;
+
+    private String nationalId;
+
+    private String emergencyContactName;
+
+    private String emergencyContactPhone;
+
+    private String allergies;
+
+    private String bloodGroup;
 }

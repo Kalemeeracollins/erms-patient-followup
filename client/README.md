@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Careflow frontend
 
-## Getting Started
+Careflow is the web application for the Hospital Patient Follow-Up System. It provides a responsive workspace for administrators, doctors, nurses, and receptionists to coordinate patient records, visits, and follow-up care.
 
-First, run the development server:
+## Stack
+
+- Next.js App Router
+- React and TypeScript
+- Tailwind CSS v4
+- REST integration with the Spring Boot backend
+
+## Run locally
 
 ```bash
+npm install
+copy .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The default API URL is `http://localhost:8080/api`; override it with `NEXT_PUBLIC_API_URL` in `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` — role-ready overview dashboard with live backend metrics
+- `/login` — hospital account sign-in
+- `/patients` — patient registry with search
+- `/follow-ups` — follow-up register and statuses
+- `/appointments` — staff appointment scheduling and status workflow
+- `/visits` — patient visit register and signed/amendment-linked clinical notes
+- `/visits/new` — record a patient visit and optionally schedule its follow-up
+- `/laboratory` — lab orders, results, and clinician review
+- `/pharmacy` — patient-reported and clinician-reconciled medication history
+- `/billing` — manual UGX charges and payment records
+- `/documents` — feature-gated patient document upload/download
+- `/reports` — monthly follow-up outcomes
+- `/team` — care-team administration
+- `/audit-logs` — admin-only activity and accountability review
 
-## Learn More
+These pages call authenticated API routes; backend authorization remains authoritative. Document storage is disabled by default. Medication and billing pages explicitly do not provide prescribing/dispensing or payment processing.
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the route, component, API, and session boundaries. The backend remains authoritative for authentication, role-based access, validation, and clinical data. The dashboard never uses fake statistics: it renders live API data, loading states, or an explicit disconnected state.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Quality checks
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```

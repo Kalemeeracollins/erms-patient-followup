@@ -2,6 +2,10 @@ package com.example.backend.patient;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +30,17 @@ public class PatientController {
                 .map(this::toResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<Page<PatientResponse>> searchPatients(
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size) {
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100), Sort.by(Sort.Direction.DESC, "id"));
+        Page<PatientResponse> results = patientRepository.searchPatients(keyword.trim(), pageable)
+                .map(this::toResponse);
+        return ResponseEntity.ok(results);
     }
 
     @GetMapping("/{id}")
@@ -160,6 +175,14 @@ public class PatientController {
                 .active(patient.getActive())
                 .deceased(patient.getDeceased())
                 .dateOfBirth(patient.getDateOfBirth() != null ? patient.getDateOfBirth().toString() : null)
+                .alternativePhoneNumber(patient.getAlternativePhoneNumber())
+                .address(patient.getAddress())
+                .occupation(patient.getOccupation())
+                .nationalId(patient.getNationalId())
+                .emergencyContactName(patient.getEmergencyContactName())
+                .emergencyContactPhone(patient.getEmergencyContactPhone())
+                .allergies(patient.getAllergies())
+                .bloodGroup(patient.getBloodGroup())
                 .build();
     }
 }
